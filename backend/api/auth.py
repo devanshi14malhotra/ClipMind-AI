@@ -24,7 +24,8 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
-    valid_roles = ["content_creator", "learner", "educator", "administrator"]
+    # Administrators can't self-register; an existing admin has to promote them.
+    valid_roles = ["content_creator", "learner", "educator"]
     if user.role not in valid_roles:
         raise HTTPException(status_code=400, detail=f"Invalid role. Must be one of: {', '.join(valid_roles)}")
     
