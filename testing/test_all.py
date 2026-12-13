@@ -77,12 +77,13 @@ class TestAuthRegistration:
         })
         assert res.status_code == 200
 
-    def test_register_admin(self, client, db_session):
+    def test_cannot_register_as_admin(self, client, db_session):
         res = client.post("/api/auth/register", json={
             "name": "Test Admin", "email": "new_admin@test.com",
             "password": "Test123!", "role": "administrator"
         })
-        assert res.status_code == 200
+        assert res.status_code == 400
+        assert db_session.query(User).filter_by(email="new_admin@test.com").first() is None
 
     def test_register_duplicate_email(self, client, db_session):
         make_user(db_session, "dup@test.com", "learner")
@@ -237,7 +238,7 @@ class TestVideoUpload:
         v = make_video(db_session, userA.id)
         tokenB = login(client, "thief@test.com")
         res = client.get(f"/api/video/{v.id}", headers=auth_header(tokenB))
-        assert res.status_code == 404
+        assert res.status_code == 403
 
     def test_delete_video(self, client, db_session):
         user = make_user(db_session, "deleter@test.com", "content_creator")
@@ -612,14 +613,14 @@ class TestAdminFeatures:
         assert res.status_code == 200
         assert len(res.json()) >= 1
 
-    def test_admin_delete_video(self, client, db_session):
+    def test_admin_cannot_delete_video(self, client, db_session):
         admin = make_user(db_session, "admin_delv@test.com", "administrator")
         creator = make_user(db_session, "creator_dv@test.com", "content_creator")
         v = make_video(db_session, creator.id)
         token = login(client, "admin_delv@test.com")
         res = client.delete(f"/api/admin/videos/{v.id}", headers=auth_header(token))
-        assert res.status_code == 200
-        assert db_session.query(Video).filter_by(id=v.id).first() is None
+        assert res.status_code == 403
+        assert db_session.query(Video).filter_by(id=v.id).first() is not None
 
 
 # ─────────────────────────────────────────────
