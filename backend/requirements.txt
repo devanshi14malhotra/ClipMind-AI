@@ -1,6 +1,6 @@
 fastapi
 uvicorn[standard]
-sqlalchemy
+sqlalchemy>=2.0,<2.1
 asyncpg
 bcrypt<4.0.0
 psycopg2-binary
